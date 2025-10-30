@@ -1,0 +1,91 @@
+const prompt = require("prompt-sync")();
+
+
+let choice = null
+let player = {
+    name: "Guerier du feu",
+    pv: 50,
+    atks: [
+        { name: "frappe rapide", power: -10, precision: 2 },
+        { name: "soin", power: 15, precision: 3 },
+        { name: "coup puissant", power: -20, precision: 3 },
+        { name: "frappe devastatrice", power: -30, precision: 4 }
+    ]
+}
+
+let cpu = {
+    name: "Sombre lutin (Axel)",
+    pv: 50,
+    atks: [
+        { name: "frappe rapide", power: -10, precision: 2 },
+        { name: "soin", power: 15, precision: 3 },
+        { name: "coup puissant", power: -20, precision: 3 },
+        { name: "frappe devastatrice", power: -30, precision: 4 }
+    ]
+}
+
+
+
+function choiceAtk() {
+    let choice = ""
+    for (let i = 0; i < player.atks.length; i++) {
+        console.log((i + 1) + ") " + player.atks[i].name);
+    }
+    choice = parseInt(prompt("choisi une attaque"))
+    while (choice <= 0 || choice > 4) {
+        choice = parseInt(prompt("tu t'es trompé choisi une attaque"))
+    }
+    return player.atks[choice - 1]
+}
+
+function cpuChoice() {
+    let random = randomize(0, cpu.atks.length - 1)
+    console.log(cpu.name + " a choisis " + cpu.atks[random].name);
+
+    return cpu.atks[random]
+}
+
+
+function randomize(min, max) {
+    return Math.round(Math.random() * (max - min) + min)
+}
+
+function attaque(atk, cible, lanceur) {
+    if (atk.precision == randomize(1, atk.precision)) {
+        if (atk.power > 0) {
+            console.log(lanceur.name + " s'est soigné");
+            lanceur.pv += atk.power
+        } else {
+            console.log(cible.name + " s'est pris " + atk.power + " degat");
+            cible.pv += atk.power
+        }
+    } else {
+        console.log(lanceur.name + " a raté son attaque");
+    }
+}
+
+function displayStatus() {
+    console.log(`${player.name} a ${player.pv}`);
+    console.log(`${cpu.name} a ${cpu.pv}`);
+}
+
+
+while (cpu.pv > 0 && player.pv > 0) {
+    displayStatus()
+    choice = choiceAtk()
+    attaque(choice, cpu, player)
+    if (cpu.pv <= 0) {
+        break
+    }
+    choice = cpuChoice()
+    attaque(choice, player, cpu)
+}
+
+
+if (player.pv > 0) {
+    console.log("gagner");
+    
+}else{
+    console.log("perdu");
+    
+}
